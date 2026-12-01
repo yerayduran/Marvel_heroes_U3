@@ -35,15 +35,38 @@ class FavoritesDatabase extends _$FavoritesDatabase {
   });
 
   // RETO UD3 A2: leer filas y reconstruir las fichas de Favoritos.
-  Future<List<HeroItem>> readFavorites() async => [];
+  Future<List<HeroItem>> readFavorites() async {
+    select(favoriteHeroes).get().then((rows) {
+      return rows.map((row) => HeroItem(
+        row.heroId,
+        row.name ?? '',
+        row.power,
+        row.intelligence,
+        '',
+        imageUrl: row.imageUrl,
+      )).toList();
+    });
+    throw UnimplementedError('RETO UD3 A2: leer las fichas de Favoritos con Drift');
+  }
+
 
   // RETO UD3 A2: guarda los campos de la ficha remota, con heroId como clave.
   Future<void> saveFavorite(HeroItem hero) async {
+    await (into(favoriteHeroes).insertOnConflictUpdate(
+      FavoriteHeroesCompanion(
+        heroId: Value(hero.id),
+        name: Value(hero.name),
+        imageUrl: Value(hero.imageUrl),
+        power: Value(hero.power),
+        intelligence: Value(hero.intelligence),
+      ),
+    ));
     throw UnimplementedError('RETO UD3 A2: guardar la ficha con Drift');
   }
 
   // RETO UD3 A2: elimina solo la fila correspondiente al ID.
   Future<void> removeFavorite(String id) async {
+    await (delete(favoriteHeroes)..where((t) => t.heroId.equals(id))).go();
     throw UnimplementedError('RETO UD3 A2: eliminar el favorito con Drift');
   }
 
