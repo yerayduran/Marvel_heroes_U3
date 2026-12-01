@@ -18,7 +18,7 @@ class MarvelHeroesApp extends StatefulWidget {
 class _MarvelHeroesAppState extends State<MarvelHeroesApp> {
   late final HeroRepository repository = HeroRepository(FavoritesDatabase(), HeroApiService());
   late final HeroesController controller = HeroesController(repository)
-    ..loadCatalog();
+    ..loadCatalog()..loadFavorites();
 
   @override
   void dispose() {

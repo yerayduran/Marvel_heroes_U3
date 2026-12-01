@@ -25,26 +25,49 @@ class FavoritesDatabase extends _$FavoritesDatabase {
   int get schemaVersion => 2;
 
   @override
-  MigrationStrategy get migration => MigrationStrategy(onUpgrade: (m, from, to) async {
-    if (from < 2) {
-      await m.addColumn(favoriteHeroes, favoriteHeroes.name);
-      await m.addColumn(favoriteHeroes, favoriteHeroes.imageUrl);
-      await m.addColumn(favoriteHeroes, favoriteHeroes.power);
-      await m.addColumn(favoriteHeroes, favoriteHeroes.intelligence);
-    }
-  });
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(favoriteHeroes, favoriteHeroes.name);
+        await m.addColumn(favoriteHeroes, favoriteHeroes.imageUrl);
+        await m.addColumn(favoriteHeroes, favoriteHeroes.power);
+        await m.addColumn(favoriteHeroes, favoriteHeroes.intelligence);
+      }
+    },
+  );
 
   // RETO UD3 A2: leer filas y reconstruir las fichas de Favoritos.
-  Future<List<HeroItem>> readFavorites() async => [];
+  Future<List<HeroItem>> readFavorites() async {
+    final rows = await select(favoriteHeroes).get();
+    return rows
+        .map(
+          (row) => HeroItem(
+        row.heroId,
+        row.name ?? '',
+        row.power,
+        row.intelligence,
+        '',
+        imageUrl: row.imageUrl,
+      ),
+    )
+        .toList();
+  }
 
   // RETO UD3 A2: guarda los campos de la ficha remota, con heroId como clave.
   Future<void> saveFavorite(HeroItem hero) async {
-    throw UnimplementedError('RETO UD3 A2: guardar la ficha con Drift');
+    await into(favoriteHeroes).insertOnConflictUpdate(
+      FavoriteHeroesCompanion(
+        heroId: Value(hero.id),
+        name: Value(hero.name),
+        imageUrl: Value(hero.imageUrl),
+        power: Value(hero.power),
+        intelligence: Value(hero.intelligence),
+      ),
+    );
   }
 
   // RETO UD3 A2: elimina solo la fila correspondiente al ID.
   Future<void> removeFavorite(String id) async {
-    throw UnimplementedError('RETO UD3 A2: eliminar el favorito con Drift');
+    await (delete(favoriteHeroes)..where((t) => t.heroId.equals(id))).go();
   }
-
 }
