@@ -41,7 +41,13 @@ class PeerService {
 
   // RETO UD3 A3: enviar JSON a la IPv4 de B y comprobar respuesta.
   Future<String> send(String ip, String heroId) async {
-    throw StateError('RETO UD3 A3: completar emisor Wi-Fi');
+    final response = await _client.post(Uri.http(ip, '/hero'), body: jsonEncode({'hero_id': heroId}));
+    if (response.statusCode != 200) {
+      throw Exception('HTTP ${response.statusCode}');
+    }
+    final body = jsonDecode(response.body);
+
+    return body['ok'] ? 'Confirmado: ${body['hero_id']}' : 'No confirmado';
   }
 
   Future<void> close() async {
