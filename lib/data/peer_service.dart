@@ -41,14 +41,31 @@ class PeerService {
 
   // RETO UD3 A3: enviar JSON a la IPv4 de B y comprobar respuesta.
   Future<String> send(String ip, String heroId) async {
-    final response = await _client.post(Uri.http(ip, '/hero'), body: jsonEncode({'hero_id': heroId}));
+    final response = await _client
+        .post(
+      Uri.parse('http://$ip:8765/hero'),
+      headers: {'Content-Type': 'application/json; charset=utf-8'},
+      body: jsonEncode({'hero_id': heroId}),
+    )
+        .timeout(const Duration(seconds: 5));
+
     if (response.statusCode != 200) {
       throw Exception('HTTP ${response.statusCode}');
     }
-    final body = jsonDecode(response.body);
 
-    return body['ok'] ? 'Confirmado: ${body['hero_id']}' : 'No confirmado';
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Respuesta JSON no válida');
+    }
+
+    final confirmedId = decoded['hero_id']?.toString();
+    if (decoded['ok'] != true || confirmedId == null || confirmedId != heroId) {
+      throw StateError('Sin confirmación válida (recibido: ${confirmedId ?? 'ninguno'})');
+    }
+
+    return 'Confirmado: $confirmedId';
   }
+
 
   Future<void> close() async {
     await _server?.close(force: true);
